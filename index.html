@@ -165,10 +165,6 @@ footer .bot{grid-column:1/-1;border-top:1px solid var(--d-line);padding-top:24px
       <p class="note" id="tableNote"></p>
     </section>
 
-    <section class="card grid">
-      <h3>For your accountant</h3>
-      <p>Record the <b>revenue</b> as rental income and the <b>platform service fee</b> as an expense. Don't book the payout as income: it's what's left after the fee, so the fee would vanish from your expenses. Taxes the platform collected from guests and paid to the government are neither your income nor your expense.</p>
-    </section>
   </div>
 
   <section class="helps">
@@ -196,6 +192,7 @@ footer .bot{grid-column:1/-1;border-top:1px solid var(--d-line);padding-top:24px
       <li><b>We will never sell or share your file</b>, or anything in it, with anyone.</li>
       <li>We use the files to improve this tool, and Hosterling.</li>
       <li>To have your file permanently deleted, email <a href="mailto:contact@hosterling.com">contact@hosterling.com</a>.</li>
+      <li><b>Nothing in this tool is tax advice.</b> Check the results before you use them for tax purposes.</li>
     </ul>
     <button class="btn pri" value="close">Close</button>
   </form>
@@ -311,16 +308,14 @@ function show(d){
   $('title').textContent=`${MON[f.getMonth()]} ${f.getFullYear()} – ${MON[t.getMonth()]} ${t.getFullYear()}`;
   $('kGross').textContent=usd(gross,0);$('kGrossS').textContent=`${new Set(S.map(l=>l.code)).size} stays, ${nights} nights`;
   $('kFee').textContent=usd(fee,0);$('kFeeS').textContent=gross?`${(fee/gross*100).toFixed(1)}% of revenue`:'';
-  $('kPaid').textContent=usd(paid,0);$('kPaidS').textContent=`${d.payouts.length} payouts, as ${d.platform} reports them`;
-  $('kAdr').textContent=nights?usd((sum(S,'gross')-clean)/nights,0):'–';$('kAdrS').textContent=clean?`after ${usd(clean,0)} of cleaning fees`:'cleaning fees included';
+  $('kPaid').textContent=usd(paid,0);$('kPaidS').textContent=`${d.payouts.length} payouts`;
+  $('kAdr').textContent=nights?usd((sum(S,'gross')-clean)/nights,0):'–';$('kAdrS').textContent=clean?`after ${usd(clean,0)} of cleaning fees`:'';
   const bad=d.payouts.filter(p=>!p.ok),flags=[];
   flags.push(bad.length
     ?`<div class="flag">⚠️ <span><b>${bad.length} payout${bad.length>1?'s don\'t':' doesn\'t'} add up</b> in ${d.platform}'s own numbers: the amount paid out isn't what the lines listed under it come to. Something was taken off that the file doesn't explain, such as a refund or a co-host's share. See the Payouts tab.</span></div>`
     :`<div class="flag ok">✓ <span>${d.platform==='Airbnb'?'Every payout adds up to the lines Airbnb lists under it.':'Every payout adds up: revenue less fees and taxes withheld is what Vrbo paid out.'}</span></div>`);
   const loose=L.filter(l=>d.platform==='Airbnb'&&!l.payout).length;
   if(loose)flags.push(`<div class="flag">ℹ️ <span><b>${loose} line${loose>1?'s':''}</b> came before the first payout in this file, so ${loose>1?'they':'it'} couldn't be checked. Export from a slightly earlier date to include ${loose>1?'their':'its'} payout.</span></div>`);
-  const lodging=sum(L,'lodging')||0;
-  if(lodging)flags.push(`<div class="flag">ℹ️ <span>Vrbo passed you <b>${usd(lodging)}</b> of lodging tax that you must pay to the government yourself. It's in your payouts but it isn't revenue, so it's left out of the revenue above.</span></div>`);
   const tax=sum(L,'taxWithheld');
   if(tax)flags.push(`<div class="flag ok">ℹ️ <span>${d.platform} withheld <b>${usd(tax)}</b> of taxes and paid them to the government for you. That money is neither your revenue nor your expense.</span></div>`);
   $('flags').innerHTML=flags.join('');
