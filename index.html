@@ -377,6 +377,7 @@ function keep(name,text){
 }
 function take(f){
   if(!f)return;
+  if(!/\.csv$/i.test(f.name)){alert('Only CSV files can be read. Export your report as a CSV file and try again.');return}
   if(f.size>MAX_BYTES){alert('That file is over 2 MB. Export a shorter date range and try again.');return}
   f.text().then(t=>{t=withoutGuestNames(t);keep(f.name,t);load(t)});
 }
