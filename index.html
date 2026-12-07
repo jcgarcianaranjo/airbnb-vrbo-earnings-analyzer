@@ -190,6 +190,7 @@ footer .bot{grid-column:1/-1;border-top:1px solid var(--d-line);padding-top:24px
     <ul>
       <li><b>We will never sell or share your file</b>, or anything in it, with anyone.</li>
       <li>We use the files to improve this tool, and Hosterling.</li>
+      <li><b>Guest names are never read or stored by this tool.</b> They are removed from the file in your browser, before it is uploaded.</li>
       <li>To have your file permanently deleted, email <a href="mailto:contact@hosterling.com">contact@hosterling.com</a>.</li>
       <li><b>Nothing in this tool is tax advice.</b> Check the results before you use them for tax purposes.</li>
     </ul>
@@ -228,6 +229,28 @@ function parseCsv(text){
   }
   if(cell||row.length){row.push(cell);rows.push(row)}
   return rows.filter(r=>r.some(x=>x.trim()));
+}
+// Guest names never leave the browser: their columns are dropped before the file is read or sent.
+const NAME_COL=/^(guest|guest name|guest (first|last) name|travell?er|travell?er( first| last)? name|hu[eé]sped|nombre del hu[eé]sped|voyageur|nom du voyageur|h[oó]spede|nome do h[oó]spede|gast|name des gastes|ospite|nome dell'ospite)$/;
+function withoutGuestNames(text){
+  text=text.replace(/^﻿/,'');
+  const first=text.split(/\r?\n/,1)[0]||'';
+  const delim=[',',';','\t'].reduce((a,d)=>first.split(d).length>first.split(a).length?d:a,',');
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
+    else if(c==='"')q=true;else if(c===delim){row.push(cell);cell=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
+    else cell+=c;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  const head=rows.findIndex(r=>r.some(x=>x.trim()));
+  if(head<0)return text;
+  const drop=new Set(rows[head].map((h,i)=>NAME_COL.test(h.trim().toLowerCase())?i:-1).filter(i=>i>=0));
+  if(!drop.size)return text;
+  const out=v=>/["\r\n]/.test(v)||v.includes(delim)?'"'+v.replace(/"/g,'""')+'"':v;
+  return rows.map(r=>r.filter((_,i)=>!drop.has(i)).map(out).join(delim)).join('\n')+'\n';
 }
 const money=s=>{const v=parseFloat(String(s??'').replace(/[^0-9.\-]/g,''));return isFinite(v)?v:0};
 // Airbnb writes 03/14/2026, Vrbo 2026-03-14.
@@ -355,7 +378,7 @@ function keep(name,text){
 function take(f){
   if(!f)return;
   if(f.size>MAX_BYTES){alert('That file is over 2 MB. Export a shorter date range and try again.');return}
-  f.text().then(t=>{if(load(t))keep(f.name,t)});
+  f.text().then(t=>{t=withoutGuestNames(t);keep(f.name,t);load(t)});
 }
 $('file').onchange=e=>take(e.target.files[0]);
 const drop=$('drop');
