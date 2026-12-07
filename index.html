@@ -309,11 +309,9 @@ function show(d){
   $('kGross').textContent=usd(gross,0);$('kGrossS').textContent=`${new Set(S.map(l=>l.code)).size} stays, ${nights} nights`;
   $('kFee').textContent=usd(fee,0);$('kFeeS').textContent=gross?`${(fee/gross*100).toFixed(1)}% of revenue`:'';
   $('kPaid').textContent=usd(paid,0);$('kPaidS').textContent=`${d.payouts.length} payouts`;
-  $('kAdr').textContent=nights?usd((sum(S,'gross')-clean)/nights,0):'–';$('kAdrS').textContent=clean?`after ${usd(clean,0)} of cleaning fees`:'';
+  $('kAdr').textContent=nights?usd((sum(S,'gross')-clean)/nights,0):'–';$('kAdrS').textContent='';
   const bad=d.payouts.filter(p=>!p.ok),flags=[];
-  flags.push(bad.length
-    ?`<div class="flag">⚠️ <span><b>${bad.length} payout${bad.length>1?'s don\'t':' doesn\'t'} add up</b> in ${d.platform}'s own numbers: the amount paid out isn't what the lines listed under it come to. Something was taken off that the file doesn't explain, such as a refund or a co-host's share. See the Payouts tab.</span></div>`
-    :`<div class="flag ok">✓ <span>${d.platform==='Airbnb'?'Every payout adds up to the lines Airbnb lists under it.':'Every payout adds up: revenue less fees and taxes withheld is what Vrbo paid out.'}</span></div>`);
+  if(!bad.length)flags.push(`<div class="flag ok">✓ <span>${d.platform==='Airbnb'?'Every payout adds up to the lines Airbnb lists under it.':'Every payout adds up: revenue less fees and taxes withheld is what Vrbo paid out.'}</span></div>`);
   const loose=L.filter(l=>d.platform==='Airbnb'&&!l.payout).length;
   if(loose)flags.push(`<div class="flag">ℹ️ <span><b>${loose} line${loose>1?'s':''}</b> came before the first payout in this file, so ${loose>1?'they':'it'} couldn't be checked. Export from a slightly earlier date to include ${loose>1?'their':'its'} payout.</span></div>`);
   const tax=sum(L,'taxWithheld');
