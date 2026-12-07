@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Airbnb/Vrbo earnings report analyzer | Hosterling</title>
+<meta name="description" content="Free tool for Airbnb and Vrbo hosts: drop in your earnings export and see revenue, platform fees and payouts by month and by listing.">
+<link rel="icon" type="image/png" href="favicon-32-v3.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FFFDF8;--panel:#fff;--ink:#15201A;--sub:#4F5F56;--line:rgba(21,32,26,.13);--pine:#2D5544;--pine-d:#1D3A2E;--pine-t:#E2EDE5;--gold:#AF7B34;--gold-t:#F4E9D6;--red:#B5523F;--red-t:#F6E5E0;--pine-deep:#15261E}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,ui-sans-serif,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:650;letter-spacing:-.02em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,44px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:18px}
+p{margin:0}
+a{color:var(--pine)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:10px 18px;font-weight:700;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:700}
+.btn.pri{background:var(--pine);color:#fff}
+.btn.ghost{background:transparent;color:var(--pine);border:1.5px solid var(--line)}
+.head{padding:40px 0 20px}
+.eyebrow{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,2.5vw,28px)}
+.grid{display:grid;gap:20px}
+.field{display:grid;gap:6px}
+.field label{font-weight:700;font-size:14px}
+.field small{color:var(--sub);font-size:13px}
+.in{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.in:focus-within{border-color:var(--pine)}
+.in span{padding:0 10px;color:var(--sub);font-weight:600}
+.in input,.in select{all:unset;flex:1;padding:11px 12px;font-variant-numeric:tabular-nums}
+.in select{cursor:pointer}
+.seg{display:inline-flex;background:var(--pine-t);border-radius:999px;padding:4px;gap:4px}
+.seg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--pine)}
+.seg button[aria-pressed=true]{background:var(--pine);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--pine-t);border-radius:14px;padding:14px 16px}
+.kpi .k{font-size:13px;color:var(--sub);font-weight:700}
+.kpi .v{font:650 26px Fraunces,Georgia,serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.gold{background:var(--gold-t)}.kpi.red{background:var(--red-t)}
+.kpi .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--sub)}
+tfoot td{font-weight:800;border-bottom:0}
+.scroll{overflow-x:auto}
+.neg{color:var(--red)}
+.note{font-size:13.5px;color:var(--sub)}
+.flag{display:flex;gap:10px;align-items:flex-start;background:var(--gold-t);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.flag.ok{background:var(--pine-t)}
+.cta{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--pine-d);color:#EEF2EE;border-radius:20px;padding:28px}
+.cta p{color:#C9D6CE;margin-top:6px;max-width:60ch}
+.cta .btn{background:#fff;color:var(--pine-d)}
+.drop{display:grid;place-items:center;text-align:center;gap:10px;border:2px dashed var(--line);border-radius:18px;padding:36px 20px;background:#fff;cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--pine);background:var(--pine-t)}
+.drop b{font:650 20px Fraunces,Georgia,serif}
+.drop input{display:none}
+.src{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs button{all:unset;cursor:pointer;padding:10px 14px;font-weight:700;color:var(--sub);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--pine)}
+.ok{color:var(--pine);font-weight:800}
+.bad{color:var(--red);font-weight:800}
+#results{display:none}
+@media (max-width:760px){.how{grid-template-columns:1fr}}
+.head p{color:var(--sub);margin-top:12px;font-size:17px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.how h3{font-size:17px}
+.how ol{margin:8px 0 0;padding-left:20px;color:var(--sub);font-size:14.5px;display:grid;gap:4px}
+.samples{display:flex;gap:10px;flex-wrap:wrap}
+.terms{margin-top:-6px}
+.link{all:unset;cursor:pointer;color:var(--pine);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.codes{white-space:normal;text-align:left;max-width:280px;font-size:13px;color:var(--sub)}
+.helps{display:grid;grid-template-columns:1fr 1.3fr;gap:28px;background:var(--pine-t);border-radius:22px;padding:clamp(22px,3vw,36px);align-items:start}
+.helps p{color:var(--sub);margin-top:10px}
+.helps ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.helps li{padding-left:28px;position:relative;color:var(--sub)}
+.helps li::before{content:"✓";position:absolute;left:0;top:0;color:var(--pine);font-weight:800}
+.helps li b{color:var(--ink)}
+.helps .go{grid-column:1/-1;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+dialog{border:0;border-radius:20px;padding:28px;max-width:520px;width:calc(100% - 32px);box-shadow:0 30px 80px -20px rgba(21,32,26,.45);color:var(--ink)}
+dialog::backdrop{background:rgba(21,32,26,.45)}
+dialog form{display:grid;gap:14px}
+dialog ul{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--sub)}
+dialog .btn{justify-self:start}
+main{padding-bottom:56px}
+@media (max-width:760px){.how,.helps{grid-template-columns:1fr}}
+/* Hosterling site header and footer, as on hosterling.com */
+:root{--fg:#15201A;--line-2:rgba(21,32,26,.07);--night:#101C16;--d-fg:#EEF2EE;--d-sub:rgba(238,242,238,.68);--d-line:rgba(238,242,238,.12);--sans:"Manrope",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--ease:cubic-bezier(.2,.75,.2,1);--wrap:1200px;--gut:clamp(16px,4vw,40px)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
+.nav{position:sticky;top:0;z-index:50;transition:background .3s,box-shadow .3s,backdrop-filter .3s}
+.nav.solid{background:rgba(247,245,239,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--line-2)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:74px}
+.nav .logo{display:flex;align-items:center;height:100%}
+.nav .logo img{height:58px;width:auto}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0 auto;padding:0}
+.nav ul a{text-decoration:none;font-weight:600;font-size:15px;color:var(--sub);transition:color .2s}
+.nav ul a:hover{color:var(--fg)}
+.nav .signin{text-decoration:none;font-weight:600;font-size:15px;color:var(--fg)}
+.nav .btn{min-height:0;padding:12px 20px;font:700 14.5px/1 var(--sans);text-decoration:none}
+.nav .btn-primary{background:var(--pine);color:#fff;box-shadow:0 10px 24px -10px rgba(45,85,68,.7)}
+.nav .btn-primary:hover{background:var(--pine-deep)}
+footer{background:var(--night);color:var(--d-sub);font-size:14.5px}
+footer .wrap{display:grid;grid-template-columns:1.4fr repeat(6,1fr);gap:32px;padding-top:64px;padding-bottom:40px}
+footer img{height:28px;width:auto;margin-bottom:16px}
+footer h5{font:700 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--d-fg);margin:6px 0 16px}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+footer a{text-decoration:none;color:var(--d-sub)}
+footer a:hover{color:var(--d-fg)}
+footer .bot{grid-column:1/-1;border-top:1px solid var(--d-line);padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px}
+@media (max-width:920px){.nav ul{display:none}.nav .signin{margin-left:auto}}
+@media (max-width:480px){.nav .signin{display:none}.nav .btn{margin-left:auto}.nav .logo img{height:44px}}
+@media (max-width:1100px){footer .wrap{grid-template-columns:repeat(3,1fr)}footer .brand{grid-column:1/-1}}
+@media (max-width:760px){footer .wrap{grid-template-columns:1fr 1fr}footer .brand{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="https://hosterling.com/" aria-label="Hosterling home"><img src="hosterling-logo.png" alt="Hosterling" width="96" height="30"></a>
+    <ul>
+      <li><a href="https://hosterling.com/features">Features</a></li>
+      <li><a href="https://hosterling.com/#compare">Compare</a></li>
+      <li><a href="https://hosterling.com/#pricing">Pricing</a></li>
+    </ul>
+    <a class="signin" href="https://hosterling.com/login">Log in</a>
+    <a class="btn btn-primary" href="https://hosterling.com/signup">Sign up</a>
+  </div>
+</header>
+<main class="wrap grid" style="gap:24px">
+  <section class="head">
+    <div class="eyebrow">Free tool</div>
+    <h1>Airbnb/Vrbo earnings report analyzer</h1>
+    <p>Airbnb and Vrbo export every stay, fee, tax and payout you've had, but not in a shape you can read. Drop the export here and see your revenue, the platform's fees and what was paid out, by month and by listing. It also lists every payout to look for in your bank, and flags any payout whose numbers don't add up.</p>
+  </section>
+
+  <section class="card grid">
+    <label class="drop" id="drop"><input type="file" id="file" accept=".csv,text/csv"><b>Drop your Airbnb or Vrbo earnings CSV here</b><span class="note">or click to choose it</span></label>
+    <p class="note terms">By uploading a file, you agree to the <button type="button" class="link" id="openTerms">terms and conditions</button>.</p>
+    <div class="how">
+      <div><h3>From Airbnb</h3><ol><li>Open Menu → Earnings → Transaction history.</li><li>Choose the dates and Export CSV.</li><li>Drop the file above. Several listings in one file is fine.</li></ol></div>
+      <div><h3>From Vrbo</h3><ol><li>Download your payout report as a CSV file.</li><li>Drop the file above. Several properties in one file is fine.</li></ol></div>
+    </div>
+    <div class="samples"><button class="btn ghost" id="sampleA" type="button">Try an Airbnb sample</button><button class="btn ghost" id="sampleV" type="button">Try a Vrbo sample</button></div>
+  </section>
+
+  <div id="results" class="grid" style="gap:24px">
+    <section class="card grid">
+      <div class="src"><div><div class="eyebrow" id="platform"></div><h2 id="title">Your earnings</h2></div><button class="btn ghost" id="dl" type="button">Download summary (CSV)</button></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Revenue</div><div class="v" id="kGross"></div><div class="s" id="kGrossS"></div></div>
+        <div class="kpi red"><div class="k">Platform service fee</div><div class="v" id="kFee"></div><div class="s" id="kFeeS"></div></div>
+        <div class="kpi"><div class="k">Paid out</div><div class="v" id="kPaid"></div><div class="s" id="kPaidS"></div></div>
+        <div class="kpi gold"><div class="k">Average nightly rate</div><div class="v" id="kAdr"></div><div class="s" id="kAdrS"></div></div>
+      </div>
+      <div id="flags" class="grid" style="gap:8px"></div>
+    </section>
+
+    <section class="card grid">
+      <div class="tabs" role="tablist"><button role="tab" data-t="month" aria-selected="true">By month</button><button role="tab" data-t="listing" aria-selected="false">By listing</button><button role="tab" data-t="payouts" aria-selected="false">Payouts</button></div>
+      <div class="scroll" id="table"></div>
+      <p class="note" id="tableNote"></p>
+    </section>
+
+    <section class="card grid">
+      <h3>For your accountant</h3>
+      <p>Record the <b>revenue</b> as rental income and the <b>platform service fee</b> as an expense. Don't book the payout as income: it's what's left after the fee, so the fee would vanish from your expenses. Taxes the platform collected from guests and paid to the government are neither your income nor your expense.</p>
+    </section>
+  </div>
+
+  <section class="helps">
+    <div>
+      <div class="eyebrow">Once a month isn't enough</div>
+      <h2>How Hosterling helps</h2>
+      <p>This tool reads one export, once. <a href="https://hosterling.com">Hosterling</a> keeps the books for your rental all year.</p>
+    </div>
+    <ul>
+      <li><b>Every stay in your books.</b> Airbnb earnings come in on their own, and a Vrbo export is read in one step. Each booking is recorded with its revenue, service fee and any taxes withheld.</li>
+      <li><b>Every payout matched to your bank.</b> Your bank connects read-only, and each payout is paired with the deposit that brought it. Payouts that haven't arrived yet are listed so nothing goes missing.</li>
+      <li><b>A live P&amp;L for every property.</b> Revenue, fees, cleaning, utilities and the interest in your mortgage, per listing and per month.</li>
+      <li><b>Ready for tax time.</b> Reports your accountant can use, as PDF, Excel or CSV.</li>
+    </ul>
+    <div class="go"><a class="btn pri" href="https://hosterling.com">Go to Hosterling.com</a><span class="note">30 days free, no credit card.</span></div>
+  </section>
+  <p class="note">Reads English exports from Airbnb's Transaction history and Vrbo's payout report. Estimates only, not tax advice.</p>
+</main>
+
+<dialog id="terms" aria-labelledby="termsTitle">
+  <form method="dialog">
+    <h2 id="termsTitle">Terms and conditions</h2>
+    <p>When you upload an earnings file, we keep a copy of it.</p>
+    <ul>
+      <li><b>We will never sell or share your file</b>, or anything in it, with anyone.</li>
+      <li>We use the files to improve this tool, and Hosterling.</li>
+      <li>To have your file permanently deleted, email <a href="mailto:contact@hosterling.com">contact@hosterling.com</a>.</li>
+    </ul>
+    <button class="btn pri" value="close">Close</button>
+  </form>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <div class="brand"><img src="hosterling-logo-dark.png" alt="Hosterling" width="85" height="28"><p style="margin:0;max-width:34ch">Bookkeeping and operations for short-term rental hosts.</p></div>
+    <div><h5>Product</h5><ul><li><a href="https://hosterling.com/features">Features</a></li><li><a href="https://hosterling.com/#compare">Compare</a></li><li><a href="https://hosterling.com/#pricing">Pricing</a></li><li><a href="https://hosterling.com/login">Log in</a></li></ul></div>
+    <div><h5>Resources</h5><ul><li><a href="https://hosterling.com/learn">Learn</a></li><li><a href="https://hosterling.com/guides">Guides</a></li><li><a href="https://hosterling.com/uses">Use cases</a></li><li><a href="https://hosterling.com/free-online-property-profitability-calculator">Profitability calculator</a></li><li><a href="https://github.com/jcgarcianaranjo/airbnb-vrbo-earnings-analyzer">Earnings report analyzer</a></li></ul></div>
+    <div><h5>Company</h5><ul><li><a href="https://hosterling.com/about">About</a></li><li><a href="https://hosterling.com/contact">Contact</a></li></ul></div>
+    <div><h5>Legal</h5><ul><li><a href="https://hosterling.com/privacy">Privacy</a></li><li><a href="https://hosterling.com/terms">Terms</a></li><li><a href="https://hosterling.com/sms-terms">SMS terms</a></li></ul></div>
+    <div><h5>Find us</h5><ul><li><a href="https://www.facebook.com/hosterling" target="_blank" rel="noopener">Facebook</a></li><li><a href="https://www.instagram.com/hosterling.str/" target="_blank" rel="noopener">Instagram</a></li><li><a href="https://www.crunchbase.com/organization/hosterling" target="_blank" rel="noopener">Crunchbase</a></li><li><a href="https://www.trustpilot.com/review/hosterling.com" target="_blank" rel="noopener">Trustpilot</a></li><li><a href="https://www.g2.com/products/hosterling" target="_blank" rel="noopener">G2</a></li></ul></div>
+    <div><h5>Independent reviews</h5><ul><li><a href="https://strspecialist.com/reviews/hosterling-airbnb-accounting-review" target="_blank" rel="noopener">STR Specialist</a></li></ul></div>
+    <div class="bot"><span>© 2026 Hosterling</span><a href="https://github.com/jcgarcianaranjo/airbnb-vrbo-earnings-analyzer">Source on GitHub</a></div>
+  </div>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const usd=(v,c=2)=>(v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:c,maximumFractionDigits:c});
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cents=n=>Math.round(n*100);
+const nav=$('nav'),onScroll=()=>nav.classList.toggle('solid',scrollY>8);onScroll();addEventListener('scroll',onScroll,{passive:true});
+
+function parseCsv(text){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){if(c==='"'&&text[i+1]==='"'){cell+='"';i++}else if(c==='"')q=false;else cell+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}
+    else cell+=c;
+  }
+  if(cell||row.length){row.push(cell);rows.push(row)}
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+const money=s=>{const v=parseFloat(String(s??'').replace(/[^0-9.\-]/g,''));return isFinite(v)?v:0};
+// Airbnb writes 03/14/2026, Vrbo 2026-03-14.
+const date=s=>{s=String(s??'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);if(m)return new Date(+m[1],m[2]-1,+m[3]);m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);return m?new Date(+m[3],m[1]-1,+m[2]):null};
+const TAX=/tax|withhold|remitted/i;
+
+function table(text){
+  const [head,...body]=parseCsv(text.replace(/^﻿/,''));
+  const H=head.map(h=>h.trim().toLowerCase());
+  const at=n=>H.indexOf(n);
+  return {H,at,body,get:(r,n)=>at(n)<0?'':r[at(n)]??''};
+}
+
+// Airbnb lists each payout first, then the lines it paid.
+function readAirbnb(t){
+  const payouts=[],lines=[];let cur=null;
+  for(const r of t.body){
+    const type=t.get(r,'type').trim(),d=date(t.get(r,'date'));
+    if(!d)continue;
+    if(/^payout$/i.test(type)){
+      const det=t.get(r,'details');
+      cur={date:d,arriving:date(t.get(r,'arriving by date')),last4:(det.match(/(\d{4})\s*(\([A-Z]{3}\))?\s*$/)||[])[1]||'',paid:money(t.get(r,'paid out')),fastPay:money(t.get(r,'fast pay fee')),lines:[]};
+      payouts.push(cur);continue;
+    }
+    const stay=/^reservation$/i.test(type),tax=TAX.test(type),amount=money(t.get(r,'amount'));
+    const l={date:d,stay,listing:t.get(r,'listing')||'(no listing)',code:t.get(r,'confirmation code'),label:t.get(r,'confirmation code')||type,nights:stay?money(t.get(r,'nights')):0,
+      gross:money(t.get(r,'gross earnings')),fee:money(t.get(r,'service fee')),clean:money(t.get(r,'cleaning fee')),
+      taxWithheld:tax&&amount<0?-amount:0,amount,payout:cur};
+    l.lodging=0;lines.push(l);if(cur)cur.lines.push(l);
+  }
+  for(const p of payouts){p.total=p.lines.reduce((s,l)=>s+l.amount,0)-p.fastPay;p.ok=cents(p.total)===cents(p.paid)}
+  return {platform:'Airbnb',payouts,lines};
+}
+
+// Vrbo writes one row per payout: a booking paid in parts appears once per part.
+function readVrbo(t){
+  const lines=[],byDate=new Map();
+  for(const r of t.body){
+    const d=date(t.get(r,'payout date'));if(!d)continue;
+    const gross=money(t.get(r,'gross booking amount')),lodging=money(t.get(r,'lodging tax owner remits'));
+    const fee=money(t.get(r,'deductions')),withheld=money(t.get(r,'tax withheld')),paid=money(t.get(r,'payout'));
+    const status=t.get(r,'booking status').trim().toLowerCase();
+    const unit=t.get(r,'unit id'),address=t.get(r,'address');
+    const l={date:d,stay:status!=='canceled'&&gross>0,listing:address||[t.get(r,'property id'),unit].filter(Boolean).join(' / '),
+      code:t.get(r,'reservation id'),label:t.get(r,'reservation id'),nights:status!=='canceled'?money(t.get(r,'nights')):0,
+      gross:gross-lodging,lodging,fee,clean:0,taxWithheld:withheld,amount:paid,ok:cents(gross-fee-withheld)===cents(paid)};
+    lines.push(l);
+    const k=+d;if(!byDate.has(k))byDate.set(k,{date:d,arriving:null,last4:'',paid:0,lines:[]});
+    const p=byDate.get(k);p.paid+=paid;p.lines.push(l);
+  }
+  const payouts=[...byDate.values()].sort((a,b)=>a.date-b.date);
+  for(const p of payouts){p.total=p.lines.reduce((s,l)=>s+l.gross+l.lodging-l.fee-l.taxWithheld,0);p.ok=p.lines.every(l=>l.ok)}
+  return {platform:'Vrbo',payouts,lines};
+}
+
+function read(text){
+  const t=table(text);
+  let d;
+  if(t.at('gross earnings')>=0&&t.at('type')>=0)d=readAirbnb(t);
+  else if(t.at('gross booking amount')>=0&&t.at('reservation id')>=0)d=readVrbo(t);
+  else throw new Error("This doesn't look like an Airbnb Transaction history export or a Vrbo payout report.");
+  if(!d.lines.length)throw new Error('The file has no stays in it.');
+  return d;
+}
+
+let D=null,tab='month';
+const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+const stays=a=>a.filter(l=>l.stay);
+function group(lines,key){const m=new Map();for(const l of lines){const k=key(l);if(!m.has(k))m.set(k,[]);m.get(k).push(l)}return m}
+const day=d=>d?`${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`:'';
+
+function show(d){
+  D=d;const L=d.lines,S=stays(L);
+  const gross=sum(L,'gross'),fee=sum(L,'fee'),paid=sum(d.payouts,'paid'),nights=sum(S,'nights'),clean=sum(S,'clean');
+  const dates=L.map(l=>l.date).sort((a,b)=>a-b),f=dates[0],t=dates.at(-1);
+  $('platform').textContent=d.platform+' export';
+  $('title').textContent=`${MON[f.getMonth()]} ${f.getFullYear()} – ${MON[t.getMonth()]} ${t.getFullYear()}`;
+  $('kGross').textContent=usd(gross,0);$('kGrossS').textContent=`${new Set(S.map(l=>l.code)).size} stays, ${nights} nights`;
+  $('kFee').textContent=usd(fee,0);$('kFeeS').textContent=gross?`${(fee/gross*100).toFixed(1)}% of revenue`:'';
+  $('kPaid').textContent=usd(paid,0);$('kPaidS').textContent=`${d.payouts.length} payouts, as ${d.platform} reports them`;
+  $('kAdr').textContent=nights?usd((sum(S,'gross')-clean)/nights,0):'–';$('kAdrS').textContent=clean?`after ${usd(clean,0)} of cleaning fees`:'cleaning fees included';
+  const bad=d.payouts.filter(p=>!p.ok),flags=[];
+  flags.push(bad.length
+    ?`<div class="flag">⚠️ <span><b>${bad.length} payout${bad.length>1?'s don\'t':' doesn\'t'} add up</b> in ${d.platform}'s own numbers: the amount paid out isn't what the lines listed under it come to. Something was taken off that the file doesn't explain, such as a refund or a co-host's share. See the Payouts tab.</span></div>`
+    :`<div class="flag ok">✓ <span>${d.platform==='Airbnb'?'Every payout adds up to the lines Airbnb lists under it.':'Every payout adds up: revenue less fees and taxes withheld is what Vrbo paid out.'}</span></div>`);
+  const loose=L.filter(l=>d.platform==='Airbnb'&&!l.payout).length;
+  if(loose)flags.push(`<div class="flag">ℹ️ <span><b>${loose} line${loose>1?'s':''}</b> came before the first payout in this file, so ${loose>1?'they':'it'} couldn't be checked. Export from a slightly earlier date to include ${loose>1?'their':'its'} payout.</span></div>`);
+  const lodging=sum(L,'lodging')||0;
+  if(lodging)flags.push(`<div class="flag">ℹ️ <span>Vrbo passed you <b>${usd(lodging)}</b> of lodging tax that you must pay to the government yourself. It's in your payouts but it isn't revenue, so it's left out of the revenue above.</span></div>`);
+  const tax=sum(L,'taxWithheld');
+  if(tax)flags.push(`<div class="flag ok">ℹ️ <span>${d.platform} withheld <b>${usd(tax)}</b> of taxes and paid them to the government for you. That money is neither your revenue nor your expense.</span></div>`);
+  $('flags').innerHTML=flags.join('');
+  $('results').style.display='grid';
+  render();
+}
+
+function render(){
+  const L=D.lines;let h='',note='';
+  if(tab==='month'){
+    const m=group(L,l=>l.date.getFullYear()*100+l.date.getMonth()),keys=[...m.keys()].sort();
+    const row=(label,a)=>{const s=stays(a);return `<td>${label}</td><td>${new Set(s.map(l=>l.code)).size}</td><td>${sum(s,'nights')}</td><td>${usd(sum(a,'gross'))}</td><td class="neg">${usd(-sum(a,'fee'))}</td><td>${usd(sum(a,'taxWithheld'))}</td><td>${usd(sum(a,'amount'))}</td>`};
+    h=`<table><thead><tr><th>Month</th><th>Stays</th><th>Nights</th><th>Revenue</th><th>Service fee</th><th>Taxes withheld</th><th>Paid out</th></tr></thead><tbody>${keys.map(k=>`<tr>${row(MON[k%100]+' '+Math.floor(k/100),m.get(k))}</tr>`).join('')}</tbody><tfoot><tr>${row('Total',L)}</tr></tfoot></table>`;
+    note=`By the date of each line in the ${D.platform} export, which is when ${D.platform} released the money.`;
+  }else if(tab==='listing'){
+    const m=group(L,l=>l.listing);
+    h=`<table><thead><tr><th>Listing</th><th>Stays</th><th>Nights</th><th>Avg nightly</th><th>Revenue</th><th>Service fee</th><th>Paid out</th></tr></thead><tbody>${[...m].map(([k,a])=>{const s=stays(a),n=sum(s,'nights');return `<tr><td>${esc(k)}</td><td>${new Set(s.map(l=>l.code)).size}</td><td>${n}</td><td>${n?usd((sum(s,'gross')-sum(s,'clean'))/n):'–'}</td><td>${usd(sum(a,'gross'))}</td><td class="neg">${usd(-sum(a,'fee'))}</td><td>${usd(sum(a,'amount'))}</td></tr>`}).join('')}</tbody></table>`;
+    note='Each listing is its own business for your books: keep a P&L for each.';
+  }else{
+    const air=D.platform==='Airbnb';
+    h=`<table><thead><tr><th>Sent</th>${air?'<th>Arriving by</th><th>To account</th>':''}<th>Paid out</th><th>Lines</th><th>Lines come to</th><th>Adds up?</th></tr></thead><tbody>${D.payouts.map(p=>`<tr><td>${day(p.date)}</td>${air?`<td>${day(p.arriving)}</td><td>${p.last4?'••••'+esc(p.last4):''}</td>`:''}<td>${usd(p.paid)}</td><td class="codes">${p.lines.map(l=>esc(l.label)).join(', ')}</td><td>${usd(p.total)}</td><td>${p.ok?'<span class="ok">✓ yes</span>':`<span class="bad">${usd(p.paid-p.total)} unexplained</span>`}</td></tr>`).join('')}</tbody></table>`;
+    note=air
+      ?'Each payout should arrive in your bank as one deposit of that amount, by its arriving date. "Adds up" checks Airbnb\'s own numbers: the payout against the lines listed under it, less any Fast Pay fee. The file has no bank data, so it can\'t tell you whether the money arrived.'
+      :'Vrbo\'s payouts grouped by date. "Adds up" checks Vrbo\'s own numbers on each row: revenue less fees and taxes withheld should equal the payout. The file has no bank data, so it can\'t tell you whether the money arrived.';
+  }
+  $('table').innerHTML=h;$('tableNote').textContent=note;
+}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));render()});
+
+function load(text){try{show(read(text));$('results').scrollIntoView({behavior:'smooth'})}catch(e){$('results').style.display='none';alert(e.message)}}
+$('file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(load)};
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(load)});
+$('openTerms').onclick=()=>$('terms').showModal();
+
+$('dl').onclick=()=>{
+  const L=D.lines,m=group(L,l=>l.date.getFullYear()*100+l.date.getMonth());
+  const out=[['Month','Stays','Nights','Revenue','Platform service fee','Taxes withheld','Paid out']];
+  for(const k of [...m.keys()].sort()){const a=m.get(k),s=stays(a);out.push([`${Math.floor(k/100)}-${String(k%100+1).padStart(2,'0')}`,new Set(s.map(l=>l.code)).size,sum(s,'nights'),sum(a,'gross').toFixed(2),sum(a,'fee').toFixed(2),sum(a,'taxWithheld').toFixed(2),sum(a,'amount').toFixed(2)])}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download=`${D.platform.toLowerCase()}-earnings-summary.csv`;a.click();
+};
+
+// Sample files in each platform's layout. The Airbnb one has a payout $45 short on purpose.
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const G=['Ana Ruiz','Ben Cole','Chloe Park','Dev Shah','Elif Kaya','Femi Ade','Grace Liu','Hiro Sato','Ines Costa','Jon Berg','Kai Moana','Lena Vogel'];
+const mdy=d=>`${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}/${d.getFullYear()}`;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const DAY=86400000;
+$('sampleA').onclick=()=>{
+  seed=7;let code=0;
+  const L=[{n:'Lakeview Cabin',rate:185,clean:95},{n:'Downtown Loft',rate:132,clean:70}];
+  const rows=['Date,Arriving by date,Type,Confirmation code,Booking date,Start date,End date,Nights,Guest,Listing,Details,Reference code,Currency,Amount,Paid out,Service fee,Fast pay fee,Cleaning fee,Gross earnings,Occupancy taxes,Earnings year'];
+  for(let mo=0;mo<8;mo++)for(let w=0;w<4;w++){
+    const d=new Date(2026,mo,3+w*7),lines=[];
+    for(const l of L){
+      if(rnd()<.25)continue;
+      const n=2+Math.floor(rnd()*4),rate=Math.round(l.rate*(.9+rnd()*.3)),gross=rate*n+l.clean,fee=Math.round(gross*3)/100;
+      lines.push([mdy(d),'','Reservation','HM'+(4820+code),mdy(new Date(d-30*DAY)),mdy(new Date(d-DAY)),mdy(new Date(+d+(n-1)*DAY)),n,G[code++%12],l.n,'','','USD',(gross-fee).toFixed(2),'',fee.toFixed(2),'',l.clean.toFixed(2),gross.toFixed(2),'','2026']);
+    }
+    if(!lines.length)continue;
+    let paid=lines.reduce((s,r)=>s+ +r[13],0);
+    if(mo===4&&w===2)paid-=45;
+    rows.push([mdy(d),mdy(new Date(+d+2*DAY)),'Payout','','','','','','','','Transfer to Checking ••••4821 (USD)','G-'+(90210+mo*4+w),'USD','',paid.toFixed(2),'','','','','',''].join(','));
+    rows.push(...lines.map(r=>r.join(',')));
+  }
+  load(rows.join('\n'));
+};
+$('sampleV').onclick=()=>{
+  seed=11;let code=0;
+  const P=[{id:'2145879',addr:'412 Lakeshore Dr, Rockwall, TX',rate:210},{id:'3387104',addr:'88 Pine Ridge Rd, Gatlinburg, TN',rate:165}];
+  const rows=['Property ID,Unit ID,Address,Reservation ID,Traveler First Name,Traveler Last Name,Booking Status,Check In,Check Out,Nights,Payout Date,Gross Booking Amount,Deductions,Payout,Lodging Tax Owner Remits,Tax Withheld,Payout Currency'];
+  for(let mo=0;mo<8;mo++)for(let w=0;w<3;w++)for(const p of P){
+    if(rnd()<.35)continue;
+    const ci=new Date(2026,mo,2+w*9+Math.floor(rnd()*3)),n=2+Math.floor(rnd()*5),[first,last]=G[code%12].split(' ');
+    const id='HA-'+(4000+code++*37).toString(36).toUpperCase().padStart(6,'X');
+    if(rnd()<.06){rows.push([p.id,'','"'+p.addr+'"',id,first,last,'canceled',iso(ci),iso(new Date(+ci+n*DAY)),n,iso(new Date(+ci+DAY)),'0.00','0.00','0.00','0.00','0.00','USD'].join(','));continue}
+    const stay=Math.round(p.rate*(.9+rnd()*.3))*n,lodging=Math.round(stay*6.7)/100,gross=stay+lodging,fee=Math.round(gross*5)/100;
+    rows.push([p.id,'','"'+p.addr+'"',id,first,last,'reserved',iso(ci),iso(new Date(+ci+n*DAY)),n,iso(new Date(+ci+DAY)),gross.toFixed(2),fee.toFixed(2),(gross-fee).toFixed(2),lodging.toFixed(2),'0.00','USD'].join(','));
+  }
+  load(rows.join('\n'));
+};
+</script>
+</body>
+</html>
